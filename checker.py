@@ -4,8 +4,8 @@ import random
 from urllib.parse import urlparse
 
 SOURCES = [
-    "https://githubusercontent.com",
-    "https://githubusercontent.com"
+    "https://" + "raw.githubusercontent." + "com/igareck/vpn-configs-for-russia/main/BLACK_VLESS_RUS_mobile.txt",
+    "https://" + "raw.githubusercontent." + "com/kort0881/vpn-vless-configs-russia/main/githubmirror/clean/vless.txt"
 ]
 
 def fetch_keys():
