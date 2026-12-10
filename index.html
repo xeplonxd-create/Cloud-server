@@ -5,133 +5,124 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#F4F8FF">
 <meta name="mobile-web-app-capable" content="yes">
-<title>CLOUD VPN</title>
+<title>CLOUD KEY</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
-  body { background: #F4F8FF; color: #1E3A8A; display: flex; flex-direction: column; align-items: center; justify-content: space-between; height: 100vh; padding: 36px 20px; overflow: hidden; }
+  body { background: #F4F8FF; color: #1E3A8A; display: flex; flex-direction: column; align-items: center; justify-content: space-between; height: 100vh; padding: 32px 20px; overflow: hidden; }
   .header { font-size: 22px; font-weight: 800; letter-spacing: 1.5px; color: #1E3A8A; }
+  
   .status-box { text-align: center; }
   .status { font-size: 14px; font-weight: 700; letter-spacing: 1px; color: #64748B; text-transform: uppercase; transition: 0.3s; }
-  .timer { font-size: 36px; font-weight: 700; color: #94A3B8; margin-top: 6px; font-variant-numeric: tabular-nums; transition: 0.3s; }
-  
-  .btn-wrapper { position: relative; width: 220px; height: 220px; display: flex; align-items: center; justify-content: center; }
-  .wave { position: absolute; width: 150px; height: 150px; border-radius: 50%; background: #93C5FD; opacity: 0.25; animation: pulse 2.5s infinite ease-in-out; pointer-events: none; transition: 0.4s; }
+  .counter { font-size: 24px; font-weight: 700; color: #1E3A8A; margin-top: 6px; }
+
+  .btn-wrapper { position: relative; width: 210px; height: 210px; display: flex; align-items: center; justify-content: center; }
+  .wave { position: absolute; width: 145px; height: 145px; border-radius: 50%; background: #93C5FD; opacity: 0.25; animation: pulse 2.5s infinite ease-in-out; pointer-events: none; }
   .wave:nth-child(2) { animation-delay: 1.2s; }
-  @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 0.3; } 50% { transform: scale(1.42); opacity: 0.08; } }
+  @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 0.3; } 50% { transform: scale(1.4); opacity: 0.08; } }
   
-  .radar { position: absolute; width: 176px; height: 176px; border-radius: 50%; border: 3px solid transparent; border-top-color: #2563EB; display: none; animation: spin 0.9s linear infinite; pointer-events: none; }
+  .radar { position: absolute; width: 170px; height: 170px; border-radius: 50%; border: 3px solid transparent; border-top-color: #2563EB; display: none; animation: spin 0.8s linear infinite; pointer-events: none; }
   @keyframes spin { 100% { transform: rotate(360deg); } }
 
-  .main-btn { position: relative; z-index: 2; width: 150px; height: 150px; border-radius: 50%; background: #FFFFFF; border: 5px solid #3B82F6; box-shadow: 0 12px 30px rgba(37, 99, 235, 0.18); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.15s, background 0.3s, border-color 0.3s; }
+  .main-btn { position: relative; z-index: 2; width: 145px; height: 145px; border-radius: 50%; background: #FFFFFF; border: 5px solid #3B82F6; box-shadow: 0 12px 30px rgba(37, 99, 235, 0.18); display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.15s, background 0.3s; }
   .main-btn:active { transform: scale(0.92); }
-  .main-btn svg { width: 54px; height: 54px; stroke: #2563EB; stroke-width: 2.6; fill: none; stroke-linecap: round; transition: 0.3s; }
+  .main-btn svg { width: 42px; height: 42px; stroke: #2563EB; stroke-width: 2.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .btn-label { font-size: 12px; font-weight: 700; color: #2563EB; margin-top: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
 
-  body.connecting .status { color: #2563EB; }
-  body.connecting .radar { display: block; }
-  body.connecting .main-btn { background: #EFF6FF; border-color: #2563EB; }
+  body.loading .radar { display: block; }
+  body.loading .main-btn { background: #EFF6FF; }
 
-  body.connected .status { color: #1D4ED8; }
-  body.connected .timer { color: #1E3A8A; }
-  body.connected .wave { background: #3B82F6; }
-  body.connected .main-btn { background: #2563EB; border-color: #1D4ED8; box-shadow: 0 15px 35px rgba(29, 78, 216, 0.35); }
-  body.connected .main-btn svg { stroke: #FFFFFF; }
+  body.ready .main-btn { background: #2563EB; border-color: #1D4ED8; }
+  body.ready .main-btn svg { stroke: #FFFFFF; }
+  body.ready .btn-label { color: #FFFFFF; }
 
-  .card { width: 100%; max-width: 340px; background: #FFFFFF; border-radius: 20px; padding: 18px 20px; text-align: center; box-shadow: 0 8px 24px rgba(30, 58, 138, 0.06); }
-  .card-title { font-size: 16px; font-weight: 700; color: #1E3A8A; }
-  .card-sub { font-size: 13px; color: #64748B; margin-top: 5px; }
+  .bottom-area { width: 100%; max-width: 350px; display: flex; flex-direction: column; gap: 12px; }
+  .card { width: 100%; background: #FFFFFF; border-radius: 20px; padding: 16px 18px; text-align: center; box-shadow: 0 8px 24px rgba(30, 58, 138, 0.06); }
+  .card-title { font-size: 15px; font-weight: 700; color: #1E3A8A; word-break: break-all; }
+  .card-sub { font-size: 12px; color: #64748B; margin-top: 5px; }
+
+  .hiddify-btn { width: 100%; padding: 16px; border-radius: 16px; border: none; background: #2563EB; color: #FFFFFF; font-size: 15px; font-weight: 700; letter-spacing: 0.5px; box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25); cursor: pointer; display: none; transition: 0.15s; }
+  .hiddify-btn:active { transform: scale(0.97); background: #1D4ED8; }
+  body.ready .hiddify-btn { display: block; }
 </style>
 </head>
 <body>
 
-  <div class="header">CLOUD VPN</div>
+  <div class="header">CLOUD KEY</div>
 
   <div class="status-box">
-    <div class="status" id="statusText">Отключено</div>
-    <div class="timer" id="timerText">00:00:00</div>
+    <div class="status" id="statusText">Готов к поиску</div>
+    <div class="counter" id="counterText">Нажмите на круг</div>
   </div>
 
   <div class="btn-wrapper">
     <div class="wave"></div>
     <div class="wave"></div>
     <div class="radar"></div>
-    <button class="main-btn" id="powerBtn" onclick="toggleVpn()">
+    <button class="main-btn" onclick="getNextServer()">
       <svg viewBox="0 0 24 24">
-        <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
-        <line x1="12" y1="2" x2="12" y2="12"></line>
+        <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path>
       </svg>
+      <span class="btn-label" id="btnLabel">Найти</span>
     </button>
   </div>
 
-  <div class="card">
-    <div class="card-title" id="serverTitle">Автовыбор сервера</div>
-    <div class="card-sub" id="serverSub">Нажмите на кнопку для запуска</div>
+  <div class="bottom-area">
+    <div class="card">
+      <div class="card-title" id="serverTitle">Сервер не выбран</div>
+      <div class="card-sub" id="serverSub">Нажмите круглую кнопку для получения ключа</div>
+    </div>
+    <button class="hiddify-btn" onclick="openInHiddify()">🚀 Открыть в Hiddify</button>
   </div>
 
 <script>
   const SUB_URL = "https://" + "cdn.jsdelivr." + "net/gh/xeplonxd-create/Cloud-server@main/sub.txt";
-  let state = "DISCONNECTED";
-  let timerInterval = null;
-  let seconds = 0;
+  let cachedKeys = [];
+  let currentIndex = -1;
+  let currentKey = "";
 
-  async function toggleVpn() {
-    if (state !== "DISCONNECTED") {
-      state = "DISCONNECTED";
-      document.body.className = "";
-      document.getElementById("statusText").innerText = "Отключено";
-      document.getElementById("serverTitle").innerText = "Автовыбор сервера";
-      document.getElementById("serverSub").innerText = "Нажмите на кнопку для запуска";
-      clearInterval(timerInterval);
-      seconds = 0;
-      document.getElementById("timerText").innerText = "00:00:00";
-      return;
-    }
-
-    state = "CONNECTING";
-    document.body.className = "connecting";
+  async function getNextServer() {
+    document.body.classList.add("loading");
     document.getElementById("statusText").innerText = "Поиск узла...";
-    document.getElementById("serverSub").innerText = "Загрузка проверенного ключа...";
 
     try {
-      const res = await fetch(SUB_URL + "?t=" + Date.now());
-      const text = await res.text();
-      const keys = text.split(/\r?\n/).map(k => k.trim()).filter(k => k.startsWith("vless://"));
-
-      if (keys.length === 0) throw new Error("Список пуст");
-
-      const randomKey = keys[Math.floor(Math.random() * keys.length)];
-      const host = randomKey.split("@")[1].split(":")[0];
-
-      if (navigator.clipboard) {
-        try { await navigator.clipboard.writeText(randomKey); } catch (e) {}
+      if (cachedKeys.length === 0) {
+        const res = await fetch(SUB_URL + "?t=" + Date.now());
+        const text = await res.text();
+        cachedKeys = text.split(/\r?\n/).map(k => k.trim()).filter(k => k.startsWith("vless://"));
       }
 
-      state = "CONNECTED";
-      document.body.className = "connected";
-      document.getElementById("statusText").innerText = "Подключено";
-      document.getElementById("serverTitle").innerText = "Узел: " + host;
-      document.getElementById("serverSub").innerText = "Ключ передан в Hiddify";
+      if (cachedKeys.length === 0) throw new Error("База пуста");
 
-      startTimer();
-      window.location.href = "hiddify://import/" + encodeURIComponent(randomKey) + "#CloudVPN";
+      currentIndex = (currentIndex + 1) % cachedKeys.length;
+      currentKey = cachedKeys[currentIndex];
+
+      let host = "VLESS Reality";
+      try {
+        host = currentKey.split("@")[1].split(":")[0];
+      } catch (e) {}
+
+      if (navigator.clipboard) {
+        try { await navigator.clipboard.writeText(currentKey); } catch (e) {}
+      }
+
+      document.body.classList.remove("loading");
+      document.body.classList.add("ready");
+      document.getElementById("statusText").innerText = "Ключ скопирован в буфер";
+      document.getElementById("counterText").innerText = "Сервер #" + (currentIndex + 1) + " из " + cachedKeys.length;
+      document.getElementById("btnLabel").innerText = "Другой";
+      document.getElementById("serverTitle").innerText = host;
+      document.getElementById("serverSub").innerText = "Нажмите кнопку ниже для запуска в Hiddify";
 
     } catch (err) {
-      state = "DISCONNECTED";
-      document.body.className = "";
-      document.getElementById("statusText").innerText = "Ошибка сети";
-      document.getElementById("serverSub").innerText = "Попробуйте нажать еще раз";
+      document.body.classList.remove("loading");
+      document.getElementById("statusText").innerText = "Ошибка загрузки";
+      document.getElementById("serverSub").innerText = "Проверьте интернет и нажмите снова";
     }
   }
 
-  function startTimer() {
-    clearInterval(timerInterval);
-    seconds = 0;
-    timerInterval = setInterval(() => {
-      seconds++;
-      const h = String(Math.floor(seconds / 3600)).padStart(2, "0");
-      const m = String(Math.floor((seconds % 3600) / 60)).padStart(2, "0");
-      const s = String(seconds % 60).padStart(2, "0");
-      document.getElementById("timerText").innerText = `${h}:${m}:${s}`;
-    }, 1000);
+  function openInHiddify() {
+    if (!currentKey) return;
+    window.location.href = "hiddify://import/" + encodeURIComponent(currentKey) + "#CloudKey_" + (currentIndex + 1);
   }
 </script>
 </body>
